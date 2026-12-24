@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';media-src 'self' blob:;img-src 'self';frame-src 'self';base-uri 'none';form-action 'none'">
+<title>Film rodzinny</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}[hidden]{display:none!important}
+body{background:#0d1116;color:#f4eee2;font:17px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+nav{display:flex;gap:4px;justify-content:center;padding:max(8px,env(safe-area-inset-top)) 12px 0;border-bottom:1px solid #2a323d;flex:none}
+nav button{min-height:48px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;color:#b9b7ad;font:inherit;font-weight:600;cursor:pointer}nav button[aria-selected=true]{color:#f2d9a4;border-bottom-color:#f2d9a4}
+:focus-visible{outline:3px solid #85b8ff;outline-offset:-3px}
+main{flex:1;min-height:0}.pan{height:100%}#pf{padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+video{display:block;width:100%;max-width:1500px;max-height:100%;min-height:0;aspect-ratio:16/9;background:#000;border-radius:8px}#info{margin:0;color:#ffb4a3;text-align:center}
+iframe{display:block;width:100%;height:100%;border:0;background:#191919}@media(prefers-color-scheme:light){iframe{background:#fff}}
+</style></head><body>
+<nav role="tablist" aria-label="Zakładki"><button id="tf" role="tab" aria-selected="true" aria-controls="pf">Film</button><button id="td" role="tab" aria-selected="false" aria-controls="pd" tabindex="-1">Drzewo genealogiczne</button></nav>
+<main><div id="pf" class="pan" role="tabpanel" aria-labelledby="tf"><video id="v" controls playsinline preload="metadata" poster="okladka.jpg"></video><p id="info" role="alert" hidden></p></div>
+<div id="pd" class="pan" role="tabpanel" aria-labelledby="td" hidden></div></main>
+<script>
+if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace('https:'+location.href.slice(5));
+const D=[21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,23.2,21,19.6,16],P=[0];D.forEach((d,i)=>P.push(P[i]+d));
+const $=i=>document.getElementById(i),v=$('v'),blad=t=>{$('info').textContent=t;$('info').hidden=!t},spij=ms=>new Promise(r=>setTimeout(r,ms));
+/* Safari i iPhone odtwarzaja liste odcinkow same, reszta przegladarek dostaje je ze skryptu */
+const TYP='video/mp4; codecs="avc1.640028,mp4a.40.2"',mse=window.MediaSource&&!window.ManagedMediaSource&&MediaSource.isTypeSupported(TYP);
+if(mse)skrypt();else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src='film.m3u8';v.onerror=()=>blad('Film się nie wczytał. Sprawdź internet i odśwież stronę.')}else blad('Ta przeglądarka nie odtworzy filmu. Otwórz stronę w Chrome albo Safari.');
+function skrypt(){const ms=new MediaSource(),mam=new Set();let sb,praca=false;v.src=URL.createObjectURL(ms);
+ const pob=async n=>{for(let i=0;;i++)try{const r=await fetch(n);if(!r.ok)throw Error(r.status);return await r.arrayBuffer()}catch(e){if(i>3)throw e;await spij(1000*(i+1))}};
+ const op=f=>new Promise((ok,zle)=>{sb.addEventListener('updateend',ok,{once:true});sb.addEventListener('error',zle,{once:true});try{f()}catch(e){zle(e)}});
+ const nr=()=>{let i=0;while(i<D.length-1&&P[i+1]<=v.currentTime+.05)i++;return i};
+ const dalej=()=>{const i=nr(),ile=v.paused&&!v.currentTime?1:4;for(let k=i;k<Math.min(D.length,i+ile);k++)if(!mam.has(k))return k;return -1};
+ async function pracuj(){if(praca||!sb)return;praca=true;try{for(let k;(k=dalej())>=0;){const b=await pob('f'+String(k).padStart(2,'0')+'.m4s');
+   try{await op(()=>sb.appendBuffer(b))}catch(e){if(e.name!=='QuotaExceededError')throw e;const i=nr();if(i<2){await spij(3000);continue}await op(()=>sb.remove(0,P[i-1]));for(let q=0;q<i-1;q++)mam.delete(q);continue}
+   mam.add(k);blad('');const i=nr();if(i>6&&mam.has(0)){await op(()=>sb.remove(0,P[i-4]));for(let q=0;q<i-4;q++)mam.delete(q)}
+   if(k===D.length-1&&ms.readyState==='open')ms.endOfStream()}}catch(e){blad('Film się nie wczytał. Sprawdź internet i odśwież stronę.')}praca=false}
+ ms.addEventListener('sourceopen',async()=>{if(sb)return;try{sb=ms.addSourceBuffer(TYP);ms.duration=P[D.length];const b=await pob('start.mp4');await op(()=>sb.appendBuffer(b));for(const z of['play','seeking','timeupdate','waiting'])v.addEventListener(z,pracuj);pracuj()}catch(e){blad('Film się nie wczytał. Odśwież stronę.')}})}
+function zak(z){for(const i of['f','d']){const on=i===z;$('t'+i).setAttribute('aria-selected',on);$('t'+i).tabIndex=on?0:-1;$('p'+i).hidden=!on}
+ if(z==='d'){v.pause();if(!$('pd').firstChild){const f=document.createElement('iframe');f.title='Drzewo genealogiczne';f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');f.src='drzewo.html';$('pd').append(f)}}}
+$('tf').onclick=()=>zak('f');$('td').onclick=()=>zak('d');document.querySelector('nav').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const z=$('pf').hidden?'f':'d';zak(z);$('t'+z).focus()}};
+if(location.hash==='#drzewo')zak('d');
+</script></body></html>
